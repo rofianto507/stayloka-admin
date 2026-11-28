@@ -1,0 +1,2529 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stayloka API",
+    "description": "",
+    "license": {
+      "name": ""
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "401": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "responses": {
+          "204": {}
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "401": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}": {
+      "get": {
+        "operationId": "get_property",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
+          },
+          "401": {},
+          "404": {}
+        }
+      },
+      "patch": {
+        "operationId": "update_property",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePropertyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/contents": {
+      "get": {
+        "operationId": "list_contents",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      },
+      "post": {
+        "operationId": "create_content",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/contents/{content_id}": {
+      "put": {
+        "operationId": "update_content",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "content_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      },
+      "delete": {
+        "operationId": "delete_content",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "content_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/devices": {
+      "get": {
+        "operationId": "list_devices",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/devices/claim": {
+      "post": {
+        "operationId": "claim_device",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "409": {
+            "description": "quota_exceeded atau no_active_subscription"
+          },
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/devices/{device_id}/revoke": {
+      "post": {
+        "operationId": "revoke_device",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/media/uploads": {
+      "post": {
+        "operationId": "start_upload",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/media/{media_id}/complete": {
+      "post": {
+        "operationId": "complete_upload",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaRef"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/menus": {
+      "get": {
+        "operationId": "list_menus",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MenuResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      },
+      "post": {
+        "operationId": "create_menu",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/menus/{menu_id}": {
+      "put": {
+        "operationId": "update_menu",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "menu_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      },
+      "delete": {
+        "operationId": "delete_menu",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "menu_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "409": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/publish": {
+      "post": {
+        "operationId": "publish",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/publish-versions": {
+      "get": {
+        "operationId": "list_versions",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishStatusResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/publish-versions/{version_no}/republish": {
+      "post": {
+        "operationId": "republish",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/rooms": {
+      "get": {
+        "operationId": "list_rooms",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoomResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {}
+        }
+      },
+      "post": {
+        "operationId": "create_room",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "409": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/rooms/{room_id}": {
+      "patch": {
+        "operationId": "update_room",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "409": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/theme": {
+      "get": {
+        "operationId": "get_theme",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemeEnvelope"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      },
+      "put": {
+        "operationId": "put_theme",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThemeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/users": {
+      "get": {
+        "operationId": "list_members",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      },
+      "post": {
+        "operationId": "add_member",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "409": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/users/{membership_id}": {
+      "delete": {
+        "operationId": "remove_member",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "membership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "409": {}
+        }
+      }
+    },
+    "/media/{property_id}/{file_name}": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Publik seperti CDN: TV mengambil gambar tanpa token.",
+        "operationId": "get_media",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "file_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {},
+          "404": {}
+        }
+      }
+    },
+    "/tv/v1/capabilities": {
+      "put": {
+        "tags": [
+          "tv"
+        ],
+        "operationId": "put_capabilities",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapabilitiesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "401": {},
+          "422": {}
+        }
+      }
+    },
+    "/tv/v1/config": {
+      "get": {
+        "tags": [
+          "tv"
+        ],
+        "operationId": "config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigResponse"
+                }
+              }
+            }
+          },
+          "304": {},
+          "401": {}
+        }
+      }
+    },
+    "/tv/v1/heartbeat": {
+      "post": {
+        "tags": [
+          "tv"
+        ],
+        "operationId": "heartbeat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeartbeatResponse"
+                }
+              }
+            }
+          },
+          "401": {},
+          "422": {}
+        }
+      }
+    },
+    "/tv/v1/live": {
+      "get": {
+        "tags": [
+          "tv"
+        ],
+        "operationId": "live",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveResponse"
+                }
+              }
+            }
+          },
+          "401": {}
+        }
+      }
+    },
+    "/tv/v1/pairings": {
+      "post": {
+        "tags": [
+          "tv"
+        ],
+        "operationId": "create_pairing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingCreated"
+                }
+              }
+            }
+          },
+          "422": {}
+        }
+      }
+    },
+    "/tv/v1/pairings/{pairing_id}": {
+      "get": {
+        "tags": [
+          "tv"
+        ],
+        "operationId": "get_pairing",
+        "parameters": [
+          {
+            "name": "pairing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Poll-Secret",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingStatus"
+                }
+              }
+            }
+          },
+          "404": {}
+        }
+      }
+    },
+    "/uploads/{media_id}": {
+      "put": {
+        "tags": [
+          "media"
+        ],
+        "operationId": "put_upload",
+        "parameters": [
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccessibleProperty": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "organizationName",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organizationName": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "AddMemberRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "role"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "description": "Hanya dipakai jika akun belum ada."
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "Applied": {
+        "type": "object",
+        "required": [
+          "publishNo",
+          "propertyRev",
+          "roomRev"
+        ],
+        "properties": {
+          "propertyRev": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "publishNo": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "roomRev": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "CapabilitiesRequest": {
+        "type": "object",
+        "required": [
+          "capabilities"
+        ],
+        "properties": {
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ClaimRequest": {
+        "type": "object",
+        "required": [
+          "code",
+          "roomId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Command": {
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "CommandOutcome": {
+        "type": "string",
+        "enum": [
+          "done",
+          "failed"
+        ]
+      },
+      "CommandResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "properties": {
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CommandOutcome"
+          }
+        }
+      },
+      "ConfigResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          {
+            "type": "object",
+            "required": [
+              "publishNo"
+            ],
+            "properties": {
+              "publishNo": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "technicianPin": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ContentRequest": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "body",
+          "sortOrder",
+          "enabled"
+        ],
+        "properties": {
+          "body": {
+            "description": "wifi `{ssid,password}`, app_shortcut `{packageName}`, contact `{phone}`,\nlainnya `{text:{id,en}}`."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "mediaId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "menuId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContentType"
+          }
+        }
+      },
+      "ContentResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "title",
+          "body",
+          "sortOrder",
+          "enabled"
+        ],
+        "properties": {
+          "body": {
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "media": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "menuId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContentType"
+          }
+        }
+      },
+      "ContentType": {
+        "type": "string",
+        "enum": [
+          "page",
+          "banner",
+          "promo",
+          "facility",
+          "contact",
+          "wifi",
+          "app_shortcut"
+        ]
+      },
+      "CreatedResponse": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "DeviceResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "roomId",
+          "roomNumber",
+          "appVersion",
+          "status",
+          "online"
+        ],
+        "properties": {
+          "appVersion": {
+            "type": "string"
+          },
+          "appliedPublishNo": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "brand": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lastSeenAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "roomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roomNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "`active` atau `revoked`."
+          },
+          "supportStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Hardware": {
+        "type": "object",
+        "required": [
+          "brand",
+          "model",
+          "androidVersion",
+          "sdkInt",
+          "isAndroidTv"
+        ],
+        "properties": {
+          "androidVersion": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "isAndroidTv": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "string"
+          },
+          "sdkInt": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "HeartbeatRequest": {
+        "type": "object",
+        "required": [
+          "appVersion",
+          "applied"
+        ],
+        "properties": {
+          "appVersion": {
+            "type": "string"
+          },
+          "applied": {
+            "$ref": "#/components/schemas/Applied"
+          },
+          "commandResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommandResult"
+            }
+          }
+        }
+      },
+      "HeartbeatResponse": {
+        "type": "object",
+        "required": [
+          "publishNo",
+          "propertyRev",
+          "roomRev",
+          "service",
+          "nextPollSec",
+          "commands"
+        ],
+        "properties": {
+          "commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Command"
+            }
+          },
+          "nextPollSec": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "propertyRev": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "publishNo": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "roomRev": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "service": {
+            "type": "string",
+            "description": "`active`, `past_due`, atau `suspended`."
+          }
+        }
+      },
+      "LayoutTemplate": {
+        "type": "string",
+        "enum": [
+          "hotel",
+          "villa"
+        ]
+      },
+      "LiveResponse": {
+        "type": "object",
+        "required": [
+          "propertyRev",
+          "roomRev",
+          "room",
+          "announcements"
+        ],
+        "properties": {
+          "announcements": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "propertyRev": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "room": {
+            "$ref": "#/components/schemas/LiveRoom"
+          },
+          "roomRev": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "roomTvSources": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object"
+            }
+          },
+          "stay": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LiveStay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "LiveRoom": {
+        "type": "object",
+        "required": [
+          "number",
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          }
+        }
+      },
+      "LiveStay": {
+        "type": "object",
+        "required": [
+          "language"
+        ],
+        "properties": {
+          "guestName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": "string"
+          }
+        }
+      },
+      "LocalizedText": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "MeResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "isPlatformAdmin",
+          "properties"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isPlatformAdmin": {
+            "type": "boolean"
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessibleProperty"
+            }
+          }
+        }
+      },
+      "MediaRef": {
+        "type": "object",
+        "description": "Gambar. Di dalam snapshot `url` berisi kunci penyimpanan; alamat penuh\ndisusun saat dikirim, sehingga domain media bisa diganti tanpa publish ulang.",
+        "required": [
+          "id",
+          "url",
+          "sha256",
+          "sizeBytes",
+          "mime",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "height": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "MemberResponse": {
+        "type": "object",
+        "required": [
+          "membershipId",
+          "email",
+          "role",
+          "organizationWide"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationWide": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "MenuRequest": {
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "sortOrder",
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "label": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "type": {
+            "$ref": "#/components/schemas/MenuType"
+          }
+        }
+      },
+      "MenuResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "label",
+          "sortOrder",
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "type": {
+            "$ref": "#/components/schemas/MenuType"
+          }
+        }
+      },
+      "MenuType": {
+        "type": "string",
+        "enum": [
+          "info",
+          "facilities",
+          "wifi",
+          "promo",
+          "apps",
+          "tv"
+        ]
+      },
+      "PairingCreated": {
+        "type": "object",
+        "required": [
+          "pairingId",
+          "code",
+          "pollSecret",
+          "expiresAt",
+          "pollIntervalSec"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pairingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pollIntervalSec": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "pollSecret": {
+            "type": "string"
+          }
+        }
+      },
+      "PairingRequest": {
+        "type": "object",
+        "required": [
+          "installId",
+          "appVersion",
+          "hardware"
+        ],
+        "properties": {
+          "appVersion": {
+            "type": "string"
+          },
+          "hardware": {
+            "$ref": "#/components/schemas/Hardware"
+          },
+          "installId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PairingStatus": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "deviceToken": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "propertyName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roomNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "`waiting`, `claimed`, `completed`, atau `expired`."
+          }
+        }
+      },
+      "PropertyResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "timezone",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "PublishResponse": {
+        "type": "object",
+        "required": [
+          "versionNo"
+        ],
+        "properties": {
+          "versionNo": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "PublishStatusResponse": {
+        "type": "object",
+        "required": [
+          "currentPublishNo",
+          "hasUnpublishedChanges",
+          "versions"
+        ],
+        "properties": {
+          "currentPublishNo": {
+            "type": "integer",
+            "format": "int32",
+            "description": "0 jika belum pernah publish.",
+            "minimum": 0
+          },
+          "hasUnpublishedChanges": {
+            "type": "boolean"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionResponse"
+            }
+          }
+        }
+      },
+      "Role": {
+        "type": "string",
+        "description": "Urutan varian menentukan tingkat hak: makin bawah makin tinggi.",
+        "enum": [
+          "staff",
+          "admin",
+          "owner",
+          "super_admin"
+        ]
+      },
+      "RoomRequest": {
+        "type": "object",
+        "required": [
+          "number",
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          }
+        }
+      },
+      "RoomResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "name",
+          "deviceCount"
+        ],
+        "properties": {
+          "deviceCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          }
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "description": "Kanal dan sumber TV diberi tipe di tahap 4.",
+        "required": [
+          "schemaVersion",
+          "property",
+          "menus",
+          "contents",
+          "channelCategories",
+          "channels",
+          "tvSources"
+        ],
+        "properties": {
+          "channelCategories": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "contents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SnapshotContent"
+            }
+          },
+          "menus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SnapshotMenu"
+            }
+          },
+          "property": {
+            "$ref": "#/components/schemas/SnapshotProperty"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "theme": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SnapshotTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tvSources": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "SnapshotContent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "title",
+          "body",
+          "sortOrder"
+        ],
+        "properties": {
+          "body": {
+            "type": "object"
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "media": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "menuId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "RFC 3339 UTC. Konten berjadwal disaring di TV."
+          },
+          "title": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContentType"
+          }
+        }
+      },
+      "SnapshotMenu": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "label",
+          "sortOrder"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "type": {
+            "$ref": "#/components/schemas/MenuType"
+          }
+        }
+      },
+      "SnapshotProperty": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "timezone"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "SnapshotTheme": {
+        "type": "object",
+        "required": [
+          "layoutTemplate",
+          "colors"
+        ],
+        "properties": {
+          "background": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "colors": {
+            "$ref": "#/components/schemas/ThemeColors"
+          },
+          "layoutTemplate": {
+            "$ref": "#/components/schemas/LayoutTemplate"
+          },
+          "logo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ThemeColors": {
+        "type": "object",
+        "required": [
+          "primary",
+          "accent",
+          "background"
+        ],
+        "properties": {
+          "accent": {
+            "type": "string"
+          },
+          "background": {
+            "type": "string"
+          },
+          "primary": {
+            "type": "string"
+          }
+        }
+      },
+      "ThemeEnvelope": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ThemeResponse",
+                "description": "null jika tema belum pernah disimpan."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ThemeRequest": {
+        "type": "object",
+        "required": [
+          "layoutTemplate",
+          "colors"
+        ],
+        "properties": {
+          "backgroundMediaId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "colors": {
+            "$ref": "#/components/schemas/ThemeColors"
+          },
+          "layoutTemplate": {
+            "$ref": "#/components/schemas/LayoutTemplate"
+          },
+          "logoMediaId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ThemeResponse": {
+        "type": "object",
+        "required": [
+          "layoutTemplate",
+          "colors"
+        ],
+        "properties": {
+          "background": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "colors": {
+            "$ref": "#/components/schemas/ThemeColors"
+          },
+          "layoutTemplate": {
+            "$ref": "#/components/schemas/LayoutTemplate"
+          },
+          "logo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "UpdatePropertyRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "UploadRequest": {
+        "type": "object",
+        "required": [
+          "mime",
+          "sizeBytes"
+        ],
+        "properties": {
+          "mime": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "UploadResponse": {
+        "type": "object",
+        "required": [
+          "mediaId",
+          "uploadUrl",
+          "expiresAt"
+        ],
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mediaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "description": "Kirim isi file dengan `PUT` ke alamat ini."
+          }
+        }
+      },
+      "VersionResponse": {
+        "type": "object",
+        "required": [
+          "versionNo",
+          "publishedBy",
+          "publishedAt"
+        ],
+        "properties": {
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedBy": {
+            "type": "string"
+          },
+          "versionNo": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

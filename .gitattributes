@@ -1,0 +1,3 @@
+# sqlx menyimpan checksum file migrasi; akhir baris harus sama di semua mesin.
+* text=auto eol=lf
+*.png binary
