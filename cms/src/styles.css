@@ -173,6 +173,12 @@ select {
   grid-template-columns: 250px minmax(0, 1fr);
 }
 .sidebar {
+  /* Tetap di tempat saat halaman digulung. */
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
   background: var(--malam);
   color: #fff;
   padding: 1.5rem 1rem;
@@ -257,11 +263,37 @@ button.nav-item.nav-item--active,
   cursor: pointer;
   text-decoration: underline;
 }
-.notice {
-  background: #fff;
-  border: 1px solid var(--garis);
-  border-radius: 10px;
-  padding: 0.65rem 0.8rem;
+.toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10;
+  display: grid;
+  gap: 0.5rem;
+  width: min(420px, calc(100vw - 2rem));
+}
+.toasts:empty {
+  display: none;
+}
+.toast {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  background: var(--malam);
+  color: #fff;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 8px 24px rgb(23 34 77 / 0.25);
+}
+.toast .link {
+  color: var(--pelita);
+}
+.toast--error {
+  background: var(--bata);
+}
+.toast--error .link {
+  color: #fff;
 }
 .offline {
   color: var(--bata);
@@ -313,6 +345,47 @@ input[type="color"] {
   overflow-x: auto;
 }
 
+.subform {
+  display: grid;
+  gap: 1rem;
+  border-top: 1px solid var(--garis);
+  padding-top: 1rem;
+}
+.subform.fields {
+  display: flex;
+}
+.source-list {
+  margin: 0;
+  padding-left: 1.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.source-list li > span {
+  vertical-align: middle;
+}
+.source-list li > span:first-child {
+  display: inline-block;
+  min-width: 12rem;
+  font-weight: 600;
+}
+.source-list .actions {
+  display: inline-flex;
+}
+.link:disabled {
+  color: var(--batu);
+  opacity: 0.5;
+  cursor: default;
+}
+.report {
+  border: 1px solid var(--garis);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.9rem;
+}
+.report ul {
+  margin: 0.5rem 0 0;
+}
+
 .card:has(table) {
   overflow-x: auto;
 }
@@ -340,6 +413,10 @@ th {
   }
   .login__brand {
     padding: 2rem 1.5rem;
+  }
+  .sidebar {
+    position: static;
+    height: auto;
   }
   .sidebar nav {
     display: flex;

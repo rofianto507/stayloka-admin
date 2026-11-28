@@ -121,6 +121,327 @@
         }
       }
     },
+    "/api/v1/properties/{property_id}/channel-categories": {
+      "get": {
+        "operationId": "list_categories",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChannelCategory"
+                  }
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      },
+      "post": {
+        "operationId": "create_category",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/channel-categories/{category_id}": {
+      "put": {
+        "operationId": "update_category",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      },
+      "delete": {
+        "operationId": "delete_category",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "409": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/channels": {
+      "get": {
+        "operationId": "list_channels",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChannelResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      },
+      "post": {
+        "operationId": "create_channel",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "409": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/channels/import": {
+      "post": {
+        "operationId": "import_channels",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/channels/{channel_id}": {
+      "put": {
+        "operationId": "update_channel",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "409": {},
+          "422": {}
+        }
+      },
+      "delete": {
+        "operationId": "delete_channel",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {}
+        }
+      }
+    },
     "/api/v1/properties/{property_id}/contents": {
       "get": {
         "operationId": "list_contents",
@@ -255,6 +576,38 @@
         ],
         "responses": {
           "204": {},
+          "403": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/device-profiles": {
+      "get": {
+        "operationId": "list_profiles",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileResponse"
+                  }
+                }
+              }
+            }
+          },
           "403": {},
           "404": {}
         }
@@ -851,6 +1204,208 @@
         }
       }
     },
+    "/api/v1/properties/{property_id}/tv-source-assignments": {
+      "get": {
+        "operationId": "list_assignments",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssignmentResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      },
+      "put": {
+        "operationId": "put_assignments",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/tv-sources": {
+      "get": {
+        "operationId": "list_sources",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {}
+        }
+      },
+      "post": {
+        "operationId": "create_source",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedResponse"
+                }
+              }
+            }
+          },
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/v1/properties/{property_id}/tv-sources/{source_id}": {
+      "put": {
+        "operationId": "update_source",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "422": {}
+        }
+      },
+      "delete": {
+        "operationId": "delete_source",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "403": {},
+          "404": {},
+          "409": {}
+        }
+      }
+    },
     "/api/v1/properties/{property_id}/users": {
       "get": {
         "operationId": "list_members",
@@ -1272,6 +1827,82 @@
           }
         }
       },
+      "AssignmentRequest": {
+        "type": "object",
+        "required": [
+          "scope",
+          "tvSourceIds"
+        ],
+        "properties": {
+          "deviceProfileId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "roomId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssignmentScope"
+          },
+          "tvSourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Daftar kosong menghapus penugasan sasaran ini."
+          }
+        }
+      },
+      "AssignmentResponse": {
+        "type": "object",
+        "required": [
+          "scope",
+          "tvSourceIds"
+        ],
+        "properties": {
+          "deviceProfileId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "roomId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssignmentScope"
+          },
+          "tvSourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Sesuai urutan tampil."
+          }
+        }
+      },
+      "AssignmentScope": {
+        "type": "string",
+        "enum": [
+          "property",
+          "profile",
+          "room"
+        ]
+      },
       "CapabilitiesRequest": {
         "type": "object",
         "required": [
@@ -1286,6 +1917,137 @@
             "propertyNames": {
               "type": "string"
             }
+          }
+        }
+      },
+      "CategoryRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "sortOrder"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ChannelCategory": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "sortOrder"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ChannelRequest": {
+        "type": "object",
+        "required": [
+          "number",
+          "name",
+          "streamUrl",
+          "protocol",
+          "enabled"
+        ],
+        "properties": {
+          "categoryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "logoMediaId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "protocol": {
+            "$ref": "#/components/schemas/Protocol"
+          },
+          "streamUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "ChannelResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "name",
+          "streamUrl",
+          "protocol",
+          "enabled"
+        ],
+        "properties": {
+          "categoryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "logo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "protocol": {
+            "$ref": "#/components/schemas/Protocol"
+          },
+          "streamUrl": {
+            "type": "string"
           }
         }
       },
@@ -1680,6 +2442,38 @@
           }
         }
       },
+      "ImportRequest": {
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Isi file M3U yang dipilih pengguna. Server tidak mengambil dari alamat web."
+          }
+        }
+      },
+      "ImportResponse": {
+        "type": "object",
+        "required": [
+          "imported",
+          "skipped"
+        ],
+        "properties": {
+          "imported": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkippedLine"
+            }
+          }
+        }
+      },
       "LayoutTemplate": {
         "type": "string",
         "enum": [
@@ -1721,8 +2515,9 @@
               "null"
             ],
             "items": {
-              "type": "object"
-            }
+              "$ref": "#/components/schemas/TvSource"
+            },
+            "description": "null = pakai `config.tvSources`; jika berisi, mengganti seluruhnya."
           },
           "stay": {
             "oneOf": [
@@ -2036,6 +2831,30 @@
           }
         }
       },
+      "ProfileResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "brand",
+          "model",
+          "supportStatus"
+        ],
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "model": {
+            "type": "string"
+          },
+          "supportStatus": {
+            "type": "string"
+          }
+        }
+      },
       "PropertyResponse": {
         "type": "object",
         "required": [
@@ -2063,6 +2882,14 @@
             "type": "string"
           }
         }
+      },
+      "Protocol": {
+        "type": "string",
+        "enum": [
+          "udp",
+          "hls",
+          "http"
+        ]
       },
       "PublishResponse": {
         "type": "object",
@@ -2152,9 +2979,25 @@
           }
         }
       },
+      "SkippedLine": {
+        "type": "object",
+        "required": [
+          "line",
+          "reason"
+        ],
+        "properties": {
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "Snapshot": {
         "type": "object",
-        "description": "Kanal dan sumber TV diberi tipe di tahap 4.",
+        "description": "Isi satu versi publish. Dua field terakhir hanya dipakai server dan\ndibuang sebelum dikirim ke TV (`for_device`).",
         "required": [
           "schemaVersion",
           "property",
@@ -2168,13 +3011,13 @@
           "channelCategories": {
             "type": "array",
             "items": {
-              "type": "object"
+              "$ref": "#/components/schemas/ChannelCategory"
             }
           },
           "channels": {
             "type": "array",
             "items": {
-              "type": "object"
+              "$ref": "#/components/schemas/SnapshotChannel"
             }
           },
           "contents": {
@@ -2210,8 +3053,56 @@
           "tvSources": {
             "type": "array",
             "items": {
-              "type": "object"
-            }
+              "$ref": "#/components/schemas/TvSource"
+            },
+            "description": "Daftar default properti, atau daftar model TV bila ada."
+          }
+        }
+      },
+      "SnapshotChannel": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "name",
+          "streamUrl",
+          "protocol"
+        ],
+        "properties": {
+          "categoryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "logo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "protocol": {
+            "$ref": "#/components/schemas/Protocol"
+          },
+          "streamUrl": {
+            "type": "string"
           }
         }
       },
@@ -2353,6 +3244,62 @@
           }
         }
       },
+      "SourceMode": {
+        "type": "string",
+        "enum": [
+          "TUNER",
+          "IPTV",
+          "HDMI",
+          "APP"
+        ]
+      },
+      "SourceRequest": {
+        "type": "object",
+        "required": [
+          "mode",
+          "label",
+          "config",
+          "enabled"
+        ],
+        "properties": {
+          "config": {},
+          "enabled": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/SourceMode"
+          }
+        }
+      },
+      "SourceResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "label",
+          "config",
+          "enabled"
+        ],
+        "properties": {
+          "config": {},
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/SourceMode"
+          }
+        }
+      },
       "ThemeColors": {
         "type": "object",
         "required": [
@@ -2449,6 +3396,34 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "TvSource": {
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "label",
+          "config",
+          "sortOrder"
+        ],
+        "properties": {
+          "config": {},
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/SourceMode"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Urutan di dalam daftar tempat sumber ini dipakai."
           }
         }
       },

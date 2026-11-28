@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use serde_json::json;
 use sqlx::{MySqlConnection, MySqlPool};
 use time::{PrimitiveDateTime, format_description::well_known::Rfc3339};
@@ -6,9 +8,13 @@ use crate::{
     audit,
     error::ApiError,
     modules::{
+        broadcast::{
+            model::{ChannelCategory, Protocol, SnapshotChannel, SourceMode, TvSource},
+            repo as broadcast_repo,
+        },
         content::{
             media_repo,
-            model::{ContentType, LayoutTemplate, MenuType},
+            model::{ContentType, LayoutTemplate, MediaRef, MenuType},
             repo as content_repo,
         },
         publish::{
@@ -77,7 +83,70 @@ pub async fn build_draft(
             });
         }
     }
+    add_broadcast(conn, scope, &mut snapshot, find).await?;
     Ok(snapshot)
+}
+
+/// Kanal, kategori, dan sumber TV (default properti serta per model TV).
+async fn add_broadcast(
+    conn: &mut MySqlConnection,
+    scope: &TenantScope,
+    snapshot: &mut Snapshot,
+    find_media: impl Fn(Option<uuid::Uuid>) -> Option<MediaRef>,
+) -> Result<(), ApiError> {
+    for category in broadcast_repo::list_categories(conn, scope).await? {
+        snapshot.channel_categories.push(ChannelCategory {
+            id: category.id,
+            name: category.name,
+            sort_order: category.sort_order,
+        });
+    }
+    for channel in broadcast_repo::list_channels(conn, scope).await? {
+        if channel.enabled {
+            snapshot.channels.push(SnapshotChannel {
+                id: channel.id,
+                category_id: channel.category_id,
+                number: channel.number,
+                name: channel.name,
+                logo: find_media(channel.logo_media_id),
+                stream_url: channel.stream_url,
+                protocol: Protocol::parse(&channel.protocol)?,
+            });
+        }
+    }
+    for source in broadcast_repo::list_sources(conn, scope).await? {
+        if source.enabled {
+            snapshot.source_catalog.push(TvSource {
+                id: source.id,
+                mode: SourceMode::parse(&source.mode)?,
+                label: source.label,
+                config: source.config.0,
+                sort_order: 0,
+            });
+        }
+    }
+    // Penugasan kamar tidak ikut snapshot: berlaku langsung lewat /live.
+    let mut default_ids = Vec::new();
+    let mut profile_ids: BTreeMap<uuid::Uuid, Vec<uuid::Uuid>> = BTreeMap::new();
+    for row in broadcast_repo::list_assignments(conn, scope).await? {
+        match row.device_profile_id {
+            Some(profile) => profile_ids
+                .entry(profile)
+                .or_default()
+                .push(row.tv_source_id),
+            None if row.room_id.is_none() => default_ids.push(row.tv_source_id),
+            None => {}
+        }
+    }
+    snapshot.tv_sources = snapshot.resolve_sources(&default_ids);
+    for (profile, ids) in profile_ids {
+        let list = snapshot.resolve_sources(&ids);
+        // Daftar yang semua sumbernya nonaktif jatuh kembali ke default.
+        if !list.is_empty() {
+            snapshot.profile_tv_sources.insert(profile, list);
+        }
+    }
+    Ok(())
 }
 
 /// Menyimpan snapshot sebagai versi baru beserta daftar medianya.
@@ -101,6 +170,7 @@ async fn store_version(
     for media_id in snapshot.media_ids() {
         repo::insert_media(conn, id, media_id).await?;
     }
+    broadcast_repo::bump_rooms_with_assignments(conn, scope).await?;
     audit::insert(
         conn,
         scope.audit(action, "publish_version", id, Some(detail)),

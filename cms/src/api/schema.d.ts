@@ -68,6 +68,86 @@ export interface paths {
         patch: operations["update_property"];
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/channel-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_categories"];
+        put?: never;
+        post: operations["create_category"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/channel-categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_category"];
+        post?: never;
+        delete: operations["delete_category"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_channels"];
+        put?: never;
+        post: operations["create_channel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/channels/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import_channels"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/channels/{channel_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_channel"];
+        post?: never;
+        delete: operations["delete_channel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/contents": {
         parameters: {
             query?: never;
@@ -95,6 +175,22 @@ export interface paths {
         put: operations["update_content"];
         post?: never;
         delete: operations["delete_content"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/device-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_profiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -308,6 +404,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/tv-source-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_assignments"];
+        put: operations["put_assignments"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/tv-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_sources"];
+        put?: never;
+        post: operations["create_source"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/tv-sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_source"];
+        post?: never;
+        delete: operations["delete_source"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/users": {
         parameters: {
             query?: never;
@@ -495,10 +639,67 @@ export interface components {
             /** Format: int64 */
             roomRev: number;
         };
+        AssignmentRequest: {
+            /** Format: uuid */
+            deviceProfileId?: string | null;
+            /** Format: uuid */
+            roomId?: string | null;
+            scope: components["schemas"]["AssignmentScope"];
+            /** @description Daftar kosong menghapus penugasan sasaran ini. */
+            tvSourceIds: string[];
+        };
+        AssignmentResponse: {
+            /** Format: uuid */
+            deviceProfileId?: string | null;
+            /** Format: uuid */
+            roomId?: string | null;
+            scope: components["schemas"]["AssignmentScope"];
+            /** @description Sesuai urutan tampil. */
+            tvSourceIds: string[];
+        };
+        /** @enum {string} */
+        AssignmentScope: "property" | "profile" | "room";
         CapabilitiesRequest: {
             capabilities: {
                 [key: string]: boolean;
             };
+        };
+        CategoryRequest: {
+            name: string;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        ChannelCategory: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        ChannelRequest: {
+            /** Format: uuid */
+            categoryId?: string | null;
+            enabled: boolean;
+            /** Format: uuid */
+            logoMediaId?: string | null;
+            name: string;
+            /** Format: int32 */
+            number: number;
+            protocol: components["schemas"]["Protocol"];
+            streamUrl: string;
+        };
+        ChannelResponse: {
+            /** Format: uuid */
+            categoryId?: string | null;
+            enabled: boolean;
+            /** Format: uuid */
+            id: string;
+            logo?: components["schemas"]["MediaRef"] | null;
+            name: string;
+            /** Format: int32 */
+            number: number;
+            protocol: components["schemas"]["Protocol"];
+            streamUrl: string;
         };
         ClaimRequest: {
             code: string;
@@ -610,6 +811,15 @@ export interface components {
             /** @description `active`, `past_due`, atau `suspended`. */
             service: string;
         };
+        ImportRequest: {
+            /** @description Isi file M3U yang dipilih pengguna. Server tidak mengambil dari alamat web. */
+            content: string;
+        };
+        ImportResponse: {
+            /** Format: int32 */
+            imported: number;
+            skipped: components["schemas"]["SkippedLine"][];
+        };
         /** @enum {string} */
         LayoutTemplate: "hotel" | "villa";
         LiveResponse: {
@@ -619,7 +829,8 @@ export interface components {
             room: components["schemas"]["LiveRoom"];
             /** Format: int64 */
             roomRev: number;
-            roomTvSources?: Record<string, never>[] | null;
+            /** @description null = pakai `config.tvSources`; jika berisi, mengganti seluruhnya. */
+            roomTvSources?: components["schemas"]["TvSource"][] | null;
             stay?: components["schemas"]["LiveStay"] | null;
         };
         LiveRoom: {
@@ -710,6 +921,13 @@ export interface components {
             /** @description `waiting`, `claimed`, `completed`, atau `expired`. */
             status: string;
         };
+        ProfileResponse: {
+            brand: string;
+            /** Format: uuid */
+            id: string;
+            model: string;
+            supportStatus: string;
+        };
         PropertyResponse: {
             /** Format: uuid */
             id: string;
@@ -718,6 +936,8 @@ export interface components {
             timezone: string;
             type: string;
         };
+        /** @enum {string} */
+        Protocol: "udp" | "hls" | "http";
         PublishResponse: {
             /** Format: int32 */
             versionNo: number;
@@ -748,17 +968,37 @@ export interface components {
             name: string;
             number: string;
         };
-        /** @description Kanal dan sumber TV diberi tipe di tahap 4. */
+        SkippedLine: {
+            line: number;
+            reason: string;
+        };
+        /**
+         * @description Isi satu versi publish. Dua field terakhir hanya dipakai server dan
+         *     dibuang sebelum dikirim ke TV (`for_device`).
+         */
         Snapshot: {
-            channelCategories: Record<string, never>[];
-            channels: Record<string, never>[];
+            channelCategories: components["schemas"]["ChannelCategory"][];
+            channels: components["schemas"]["SnapshotChannel"][];
             contents: components["schemas"]["SnapshotContent"][];
             menus: components["schemas"]["SnapshotMenu"][];
             property: components["schemas"]["SnapshotProperty"];
             /** Format: int32 */
             schemaVersion: number;
             theme?: components["schemas"]["SnapshotTheme"] | null;
-            tvSources: Record<string, never>[];
+            /** @description Daftar default properti, atau daftar model TV bila ada. */
+            tvSources: components["schemas"]["TvSource"][];
+        };
+        SnapshotChannel: {
+            /** Format: uuid */
+            categoryId?: string | null;
+            /** Format: uuid */
+            id: string;
+            logo?: components["schemas"]["MediaRef"] | null;
+            name: string;
+            /** Format: int32 */
+            number: number;
+            protocol: components["schemas"]["Protocol"];
+            streamUrl: string;
         };
         SnapshotContent: {
             body: Record<string, never>;
@@ -794,6 +1034,22 @@ export interface components {
             layoutTemplate: components["schemas"]["LayoutTemplate"];
             logo?: components["schemas"]["MediaRef"] | null;
         };
+        /** @enum {string} */
+        SourceMode: "TUNER" | "IPTV" | "HDMI" | "APP";
+        SourceRequest: {
+            config: unknown;
+            enabled: boolean;
+            label: string;
+            mode: components["schemas"]["SourceMode"];
+        };
+        SourceResponse: {
+            config: unknown;
+            enabled: boolean;
+            /** Format: uuid */
+            id: string;
+            label: string;
+            mode: components["schemas"]["SourceMode"];
+        };
         ThemeColors: {
             accent: string;
             background: string;
@@ -815,6 +1071,18 @@ export interface components {
             colors: components["schemas"]["ThemeColors"];
             layoutTemplate: components["schemas"]["LayoutTemplate"];
             logo?: components["schemas"]["MediaRef"] | null;
+        };
+        TvSource: {
+            config: unknown;
+            /** Format: uuid */
+            id: string;
+            label: string;
+            mode: components["schemas"]["SourceMode"];
+            /**
+             * Format: int32
+             * @description Urutan di dalam daftar tempat sumber ini dipakai.
+             */
+            sortOrder: number;
         };
         UpdatePropertyRequest: {
             name: string;
@@ -999,6 +1267,367 @@ export interface operations {
             };
         };
     };
+    list_categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelCategory"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_category: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_category: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_category: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_channels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelResponse"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_channel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    import_channels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_channel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelRequest"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_channel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_contents: {
         parameters: {
             query?: never;
@@ -1134,6 +1763,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_profiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"][];
+                };
             };
             403: {
                 headers: {
@@ -1788,6 +2450,236 @@ export interface operations {
                 content?: never;
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_assignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentResponse"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_assignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentRequest"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_sources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceResponse"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceRequest"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

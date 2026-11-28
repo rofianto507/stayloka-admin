@@ -16,6 +16,16 @@ export type MenuType = components["schemas"]["MenuType"];
 export type Content = components["schemas"]["ContentResponse"];
 export type ContentType = components["schemas"]["ContentType"];
 export type Template = components["schemas"]["LayoutTemplate"];
+export type Category = components["schemas"]["ChannelCategory"];
+export type Channel = components["schemas"]["ChannelResponse"];
+export type Protocol = components["schemas"]["Protocol"];
+export type Source = components["schemas"]["SourceResponse"];
+export type SourceMode = components["schemas"]["SourceMode"];
+export type Assignment = components["schemas"]["AssignmentResponse"];
+export type AssignmentRequest = components["schemas"]["AssignmentRequest"];
+export type AssignmentScope = components["schemas"]["AssignmentScope"];
+export type DeviceProfile = components["schemas"]["ProfileResponse"];
+export type ImportResult = components["schemas"]["ImportResponse"];
 
 export const roleLabel: Record<Role, string> = {
   super_admin: "Super admin",

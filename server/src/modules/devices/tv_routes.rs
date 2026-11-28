@@ -21,6 +21,7 @@ use crate::{
     error::ApiError,
     http::{AppState, ValidJson},
     modules::{
+        broadcast::model::TvSource,
         devices::{
             tv_auth::DeviceScope,
             tv_repo,
@@ -169,8 +170,8 @@ pub struct LiveResponse {
     pub stay: Option<LiveStay>,
     #[schema(value_type = Vec<Object>)]
     pub announcements: Vec<Value>,
-    #[schema(value_type = Option<Vec<Object>>)]
-    pub room_tv_sources: Option<Vec<Value>>,
+    /// null = pakai `config.tvSources`; jika berisi, mengganti seluruhnya.
+    pub room_tv_sources: Option<Vec<TvSource>>,
 }
 
 #[derive(Deserialize, Validate, ToSchema)]
@@ -295,6 +296,21 @@ async fn heartbeat(
     }))
 }
 
+/// Versi publish yang sedang berlaku beserta nomornya.
+async fn published(
+    state: &AppState,
+    scope: &DeviceScope,
+) -> Result<Option<(u32, Snapshot)>, ApiError> {
+    tv_repo::published_snapshot(&state.pool, scope)
+        .await?
+        .map(|(no, value)| {
+            serde_json::from_value(value)
+                .map(|snapshot| (no, snapshot))
+                .map_err(|e| ApiError::Internal(format!("snapshot rusak: {e}")))
+        })
+        .transpose()
+}
+
 #[utoipa::path(get, path = "/tv/v1/config", tag = "tv",
     responses((status = 200, body = ConfigResponse), (status = 304), (status = 401)))]
 async fn config(
@@ -302,17 +318,15 @@ async fn config(
     scope: DeviceScope,
     headers: HeaderMap,
 ) -> Result<Response, ApiError> {
-    let (publish_no, mut snapshot) = match tv_repo::published_snapshot(&state.pool, &scope).await? {
-        Some((no, value)) => {
-            let snapshot: Snapshot = serde_json::from_value(value)
-                .map_err(|e| ApiError::Internal(format!("snapshot rusak: {e}")))?;
-            (no, snapshot)
-        }
+    let (publish_no, snapshot) = match published(&state, &scope).await? {
+        Some(found) => found,
         None => (
             0,
             Snapshot::empty(tv_repo::unpublished_property(&state.pool, &scope).await?),
         ),
     };
+    let profile = tv_repo::device_profile(&state.pool, &scope).await?;
+    let mut snapshot = snapshot.for_device(profile);
     snapshot.set_media_base(&state.config.media_base_url);
     let body = serde_json::to_vec(&ConfigResponse {
         publish_no,
@@ -362,6 +376,16 @@ async fn live(
     drop(conn);
     let (number, name) = tv_repo::room(&state.pool, &scope).await?;
     let stay = tv_repo::active_stay(&state.pool, &scope).await?;
+    let room_source_ids = tv_repo::room_source_ids(&state.pool, &scope).await?;
+    let room_tv_sources = if room_source_ids.is_empty() {
+        None
+    } else {
+        published(&state, &scope)
+            .await?
+            .map(|(_, snapshot)| snapshot.resolve_sources(&room_source_ids))
+            // Tidak ada yang bisa dipakai: TV kembali ke daftar dari /config.
+            .filter(|list| !list.is_empty())
+    };
     Ok(Json(LiveResponse {
         property_rev: revisions.property_rev,
         room_rev: revisions.room_rev,
@@ -371,7 +395,7 @@ async fn live(
             language,
         }),
         announcements: Vec::new(),
-        room_tv_sources: None,
+        room_tv_sources,
     }))
 }
 

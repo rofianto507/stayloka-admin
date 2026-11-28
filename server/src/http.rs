@@ -98,6 +98,7 @@ fn cms_routes() -> OpenApiRouter<AppState> {
         .merge(modules::rooms::routes::router())
         .merge(modules::content::routes::router())
         .merge(modules::content::media_routes::router())
+        .merge(modules::broadcast::routes::router())
         .merge(modules::devices::routes::router())
         .merge(modules::publish::routes::router())
 }

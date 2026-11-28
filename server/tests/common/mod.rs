@@ -450,6 +450,16 @@ impl TestApp {
                 .fetch_one(&self.pool)
                 .await
                 .unwrap();
+        let broadcast: (i64, i64, i64, i64) = sqlx::query_as(
+            "SELECT (SELECT COUNT(*) FROM channel_categories WHERE property_id = ?),                     (SELECT COUNT(*) FROM channels WHERE property_id = ?),                     (SELECT COUNT(*) FROM tv_sources WHERE property_id = ?),                     (SELECT COUNT(*) FROM tv_source_assignments WHERE property_id = ?)",
+        )
+        .bind(property.id)
+        .bind(property.id)
+        .bind(property.id)
+        .bind(property.id)
+        .fetch_one(&self.pool)
+        .await
+        .unwrap();
         let drafts: (i64, i64, i64, i64) = sqlx::query_as(
             "SELECT (SELECT COUNT(*) FROM themes WHERE property_id = ?), \
                     (SELECT COUNT(*) FROM menus WHERE property_id = ?), \
@@ -464,7 +474,7 @@ impl TestApp {
         .await
         .unwrap();
         format!(
-            "{drafts:?} {row:?} {members:?} {rooms:?} {devices:?} publish={publish_no} audit={audits}"
+            "{broadcast:?} {drafts:?} {row:?} {members:?} {rooms:?} {devices:?} publish={publish_no} audit={audits}"
         )
     }
 }

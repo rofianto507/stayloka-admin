@@ -9,6 +9,7 @@ import {
   type Menu,
   type MenuType,
 } from "../api/client";
+import { Feedback } from "./Feedback";
 import { ImageField } from "./ImageField";
 import { PublishBar } from "./PublishBar";
 
@@ -302,16 +303,12 @@ export function Contents({ propertyId }: { propertyId: string }) {
         <p className="muted">Menu dan isinya. Urutan kecil tampil lebih dulu.</p>
       </header>
       <PublishBar propertyId={propertyId} refreshKey={String(revision)} />
-      {message && (
-        <p className="alert" role="alert">
-          {message}
-        </p>
-      )}
-      {notice && (
-        <p className="notice" role="status">
-          {notice}
-        </p>
-      )}
+      <Feedback
+        error={message}
+        notice={notice}
+        onCloseError={() => setMessage(null)}
+        onCloseNotice={() => setNotice(null)}
+      />
 
       <section className="card">
         <div className="section-head">

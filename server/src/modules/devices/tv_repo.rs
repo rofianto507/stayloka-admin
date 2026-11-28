@@ -342,6 +342,32 @@ pub async fn active_stay(
     .await
 }
 
+pub async fn device_profile(
+    pool: &MySqlPool,
+    scope: &DeviceScope,
+) -> Result<Option<Uuid>, sqlx::Error> {
+    sqlx::query_scalar("SELECT device_profile_id FROM devices WHERE property_id = ? AND id = ?")
+        .bind(scope.property_id())
+        .bind(scope.device_id())
+        .fetch_one(pool)
+        .await
+}
+
+/// Sumber yang ditugaskan khusus ke kamar TV ini, sesuai urutan.
+pub async fn room_source_ids(
+    pool: &MySqlPool,
+    scope: &DeviceScope,
+) -> Result<Vec<Uuid>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT tv_source_id FROM tv_source_assignments \
+         WHERE property_id = ? AND room_id = ? ORDER BY sort_order, id",
+    )
+    .bind(scope.property_id())
+    .bind(scope.room_id())
+    .fetch_all(pool)
+    .await
+}
+
 pub async fn replace_capabilities(
     conn: &mut MySqlConnection,
     scope: &DeviceScope,

@@ -8,6 +8,7 @@ import {
   type Property,
   type Role,
 } from "../api/client";
+import { Feedback } from "./Feedback";
 import { PublishBar } from "./PublishBar";
 
 type Props = { propertyId: string; onChanged: () => Promise<void> };
@@ -66,13 +67,9 @@ export function Home({ propertyId, onChanged }: Props) {
     }
   }
 
-  const alert = message && (
-    <p className="alert" role="alert">
-      {message}
-    </p>
-  );
+  const alert = <Feedback error={message} onCloseError={() => setMessage(null)} />;
 
-  if (!property) return alert || <p className="muted">Memuat…</p>;
+  if (!property) return message ? alert : <p className="muted">Memuat…</p>;
 
   const canEdit = property.role !== "staff";
 

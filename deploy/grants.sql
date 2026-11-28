@@ -24,3 +24,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON themes              TO 'stayloka_app'@'l
 GRANT SELECT, INSERT, UPDATE, DELETE ON menus               TO 'stayloka_app'@'localhost', 'stayloka_app'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE, DELETE ON contents            TO 'stayloka_app'@'localhost', 'stayloka_app'@'127.0.0.1';
 GRANT SELECT, INSERT                 ON publish_media       TO 'stayloka_app'@'localhost', 'stayloka_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON channel_categories    TO 'stayloka_app'@'localhost', 'stayloka_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON channels              TO 'stayloka_app'@'localhost', 'stayloka_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON tv_sources            TO 'stayloka_app'@'localhost', 'stayloka_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON tv_source_assignments TO 'stayloka_app'@'localhost', 'stayloka_app'@'127.0.0.1';

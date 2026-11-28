@@ -38,6 +38,13 @@ struct Fixture {
     parent_menu: Uuid,
     menu: Uuid,
     content: Uuid,
+    /// Kategori berisi kanal, dan kategori kosong yang aman dihapus.
+    parent_category: Uuid,
+    category: Uuid,
+    channel: Uuid,
+    /// Sumber yang ditugaskan, dan sumber bebas yang aman dihapus.
+    used_source: Uuid,
+    source: Uuid,
 }
 
 impl Fixture {
@@ -53,6 +60,11 @@ impl Fixture {
             parent_menu: Uuid::now_v7(),
             menu: Uuid::now_v7(),
             content: Uuid::now_v7(),
+            parent_category: Uuid::now_v7(),
+            category: Uuid::now_v7(),
+            channel: Uuid::now_v7(),
+            used_source: Uuid::now_v7(),
+            source: Uuid::now_v7(),
         }
     }
 }
@@ -68,6 +80,9 @@ impl Case {
             .replace("{menu_id}", &fixture.menu.to_string())
             .replace("{content_id}", &fixture.content.to_string())
             .replace("{version_no}", "1")
+            .replace("{category_id}", &fixture.category.to_string())
+            .replace("{channel_id}", &fixture.channel.to_string())
+            .replace("{source_id}", &fixture.source.to_string())
     }
 
     fn label(&self) -> String {
@@ -119,6 +134,25 @@ fn content_body(menu: Uuid, media: Uuid) -> Value {
         "body": { "phone": "0" }, "mediaId": media, "startsAt": null, "endsAt": null,
         "sortOrder": 1, "enabled": true
     })
+}
+
+fn category_body() -> Value {
+    json!({ "name": "Kategori", "sortOrder": 1 })
+}
+
+fn channel_body(number: u32, category: Uuid, logo: Uuid) -> Value {
+    json!({
+        "categoryId": category, "number": number, "name": "Kanal", "logoMediaId": logo,
+        "streamUrl": "udp://@239.0.0.1:1234", "protocol": "udp", "enabled": true
+    })
+}
+
+fn source_body() -> Value {
+    json!({ "mode": "IPTV", "label": "Sumber", "config": {}, "enabled": true })
+}
+
+fn room_assignment(room: Uuid, source: Uuid) -> Value {
+    json!({ "scope": "room", "deviceProfileId": null, "roomId": room, "tvSourceIds": [source] })
 }
 
 /// Urutan penting untuk kontrol positif: pencabutan dilakukan setelah klaim.
@@ -255,6 +289,88 @@ fn cases(f: &Fixture) -> Vec<Case> {
             S::NO_CONTENT,
             Admin,
         ),
+        case(M::GET, path!("/channel-categories"), None, S::OK, Admin),
+        case(
+            M::POST,
+            path!("/channel-categories"),
+            Some(category_body()),
+            S::CREATED,
+            Admin,
+        ),
+        case(
+            M::PUT,
+            path!("/channel-categories/{category_id}"),
+            Some(category_body()),
+            S::NO_CONTENT,
+            Admin,
+        ),
+        case(M::GET, path!("/channels"), None, S::OK, Admin),
+        case(
+            M::POST,
+            path!("/channels"),
+            Some(channel_body(800, f.parent_category, f.image)),
+            S::CREATED,
+            Admin,
+        ),
+        case(
+            M::PUT,
+            path!("/channels/{channel_id}"),
+            Some(channel_body(801, f.parent_category, f.image)),
+            S::NO_CONTENT,
+            Admin,
+        ),
+        case(
+            M::POST,
+            path!("/channels/import"),
+            Some(json!({ "content": "#EXTINF:-1,Impor\nudp://@239.9.9.9:9\n" })),
+            S::OK,
+            Admin,
+        ),
+        case(M::GET, path!("/tv-sources"), None, S::OK, Admin),
+        case(
+            M::POST,
+            path!("/tv-sources"),
+            Some(source_body()),
+            S::CREATED,
+            Admin,
+        ),
+        case(
+            M::PUT,
+            path!("/tv-sources/{source_id}"),
+            Some(source_body()),
+            S::NO_CONTENT,
+            Admin,
+        ),
+        case(M::GET, path!("/tv-source-assignments"), None, S::OK, Admin),
+        case(
+            M::PUT,
+            path!("/tv-source-assignments"),
+            Some(room_assignment(f.room, f.used_source)),
+            S::NO_CONTENT,
+            Admin,
+        ),
+        case(M::GET, path!("/device-profiles"), None, S::OK, Admin),
+        case(
+            M::DELETE,
+            path!("/channels/{channel_id}"),
+            None,
+            S::NO_CONTENT,
+            Admin,
+        ),
+        case(
+            M::DELETE,
+            path!("/channel-categories/{category_id}"),
+            None,
+            S::NO_CONTENT,
+            Admin,
+        ),
+        case(
+            M::DELETE,
+            path!("/tv-sources/{source_id}"),
+            None,
+            S::NO_CONTENT,
+            Admin,
+        ),
     ]
 }
 
@@ -316,6 +432,11 @@ async fn victim(app: &TestApp, organization_id: Uuid) -> Victim {
     let parent_menu = create("/menus", menu_body()).await;
     let menu = create("/menus", menu_body()).await;
     let content = create("/contents", content_body(parent_menu, image)).await;
+    let parent_category = create("/channel-categories", category_body()).await;
+    let category = create("/channel-categories", category_body()).await;
+    let channel = create("/channels", channel_body(1, parent_category, image)).await;
+    let used_source = create("/tv-sources", source_body()).await;
+    let source = create("/tv-sources", source_body()).await;
     // Versi 1, sasaran rollback.
     let publish = format!("/api/v1/properties/{}/publish", property.id);
     let published = app
@@ -336,6 +457,11 @@ async fn victim(app: &TestApp, organization_id: Uuid) -> Victim {
             parent_menu,
             menu,
             content,
+            parent_category,
+            category,
+            channel,
+            used_source,
+            source,
         },
     }
 }
@@ -635,6 +761,60 @@ async fn foreign_menu_or_media_in_body_gets_404() {
             (Method::POST, "/contents", foreign_menu),
             (Method::POST, "/contents", foreign_media),
             (Method::PUT, "/theme", theme_body(target.fixture.image)),
+        ] {
+            let path = format!("/api/v1/properties/{}{suffix}", mine.id);
+            let response = app.request(method, path, Some(&cookie), Some(body)).await;
+            assert_eq!(response.status, StatusCode::NOT_FOUND, "{}", response.body);
+        }
+        assert_eq!(before, app.snapshot(&target.property).await);
+    }
+}
+
+/// Kategori, logo, kamar, dan sumber milik properti lain di body = 404.
+#[tokio::test]
+async fn foreign_broadcast_ids_in_body_get_404() {
+    let app = TestApp::new().await;
+    let organization = app.organization().await;
+    let mine = app.property(organization).await;
+    let (_, _, cookie) = app.member(&mine, Role::Owner).await;
+    let own_room = app.room(&mine, &cookie).await;
+    let own_source = {
+        let path = format!("/api/v1/properties/{}/tv-sources", mine.id);
+        let response = app
+            .request(Method::POST, path, Some(&cookie), Some(source_body()))
+            .await;
+        id_of(&response.body["id"])
+    };
+
+    for other_organization in [organization, app.organization().await] {
+        let target = victim(&app, other_organization).await;
+        let before = app.snapshot(&target.property).await;
+        let f = &target.fixture;
+        let mut foreign_category = channel_body(10, f.parent_category, f.image);
+        foreign_category["logoMediaId"] = Value::Null;
+        let mut foreign_logo = channel_body(11, Uuid::now_v7(), f.image);
+        foreign_logo["categoryId"] = Value::Null;
+        let mut foreign_profile_default = room_assignment(own_room, f.used_source);
+        foreign_profile_default["scope"] = json!("property");
+        foreign_profile_default["roomId"] = Value::Null;
+        for (method, suffix, body) in [
+            (Method::POST, "/channels", foreign_category),
+            (Method::POST, "/channels", foreign_logo),
+            (
+                Method::PUT,
+                "/tv-source-assignments",
+                room_assignment(f.room, own_source),
+            ),
+            (
+                Method::PUT,
+                "/tv-source-assignments",
+                room_assignment(own_room, f.used_source),
+            ),
+            (
+                Method::PUT,
+                "/tv-source-assignments",
+                foreign_profile_default,
+            ),
         ] {
             let path = format!("/api/v1/properties/{}{suffix}", mine.id);
             let response = app.request(method, path, Some(&cookie), Some(body)).await;

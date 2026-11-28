@@ -1,6 +1,6 @@
 //! Isi yang dibaca TV lewat `/tv/v1/config`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -10,8 +10,11 @@ use uuid::Uuid;
 
 use crate::{
     error::ApiError,
-    modules::content::model::{
-        ContentType, LayoutTemplate, LocalizedText, MediaRef, MenuType, ThemeColors,
+    modules::{
+        broadcast::model::{ChannelCategory, SnapshotChannel, TvSource},
+        content::model::{
+            ContentType, LayoutTemplate, LocalizedText, MediaRef, MenuType, ThemeColors,
+        },
     },
 };
 
@@ -62,7 +65,8 @@ pub struct SnapshotContent {
     pub sort_order: i32,
 }
 
-/// Kanal dan sumber TV diberi tipe di tahap 4.
+/// Isi satu versi publish. Dua field terakhir hanya dipakai server dan
+/// dibuang sebelum dikirim ke TV (`for_device`).
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
@@ -71,12 +75,18 @@ pub struct Snapshot {
     pub theme: Option<SnapshotTheme>,
     pub menus: Vec<SnapshotMenu>,
     pub contents: Vec<SnapshotContent>,
-    #[schema(value_type = Vec<Object>)]
-    pub channel_categories: Vec<Value>,
-    #[schema(value_type = Vec<Object>)]
-    pub channels: Vec<Value>,
-    #[schema(value_type = Vec<Object>)]
-    pub tv_sources: Vec<Value>,
+    pub channel_categories: Vec<ChannelCategory>,
+    pub channels: Vec<SnapshotChannel>,
+    /// Daftar default properti, atau daftar model TV bila ada.
+    pub tv_sources: Vec<TvSource>,
+    /// Daftar per model TV.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[schema(ignore)]
+    pub profile_tv_sources: BTreeMap<Uuid, Vec<TvSource>>,
+    /// Semua sumber aktif, untuk menyusun daftar khusus kamar.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[schema(ignore)]
+    pub source_catalog: Vec<TvSource>,
 }
 
 impl Snapshot {
@@ -90,7 +100,32 @@ impl Snapshot {
             channel_categories: Vec::new(),
             channels: Vec::new(),
             tv_sources: Vec::new(),
+            profile_tv_sources: BTreeMap::new(),
+            source_catalog: Vec::new(),
         }
+    }
+
+    /// Bentuk yang dikirim ke TV: daftar model TV menggantikan default bila ada.
+    pub fn for_device(mut self, profile_id: Option<Uuid>) -> Self {
+        if let Some(list) = profile_id.and_then(|id| self.profile_tv_sources.remove(&id)) {
+            self.tv_sources = list;
+        }
+        self.profile_tv_sources.clear();
+        self.source_catalog.clear();
+        self
+    }
+
+    /// Daftar khusus kamar sesuai urutan penugasan. Sumber yang belum terbit
+    /// atau nonaktif dilewati.
+    pub fn resolve_sources(&self, ids: &[Uuid]) -> Vec<TvSource> {
+        ids.iter()
+            .filter_map(|id| self.source_catalog.iter().find(|s| s.id == *id))
+            .zip(1..)
+            .map(|(source, order)| TvSource {
+                sort_order: order,
+                ..source.clone()
+            })
+            .collect()
     }
 
     fn media_refs(&mut self) -> impl Iterator<Item = &mut MediaRef> {
@@ -98,7 +133,9 @@ impl Snapshot {
             .theme
             .iter_mut()
             .flat_map(|t| t.logo.iter_mut().chain(t.background.iter_mut()));
-        theme.chain(self.contents.iter_mut().filter_map(|c| c.media.as_mut()))
+        theme
+            .chain(self.contents.iter_mut().filter_map(|c| c.media.as_mut()))
+            .chain(self.channels.iter_mut().filter_map(|c| c.logo.as_mut()))
     }
 
     /// Semua media yang dirujuk, tanpa duplikat.

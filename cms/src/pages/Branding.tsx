@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api, errorMessage, OFFLINE_MESSAGE, type Media, type Template } from "../api/client";
+import { Feedback } from "./Feedback";
 import { ImageField } from "./ImageField";
 import { PublishBar } from "./PublishBar";
 
@@ -84,16 +85,12 @@ export function Branding({ propertyId }: { propertyId: string }) {
         <p className="muted">Tampilan TV mengikuti brand properti Anda.</p>
       </header>
       <PublishBar propertyId={propertyId} refreshKey={String(revision)} />
-      {message && (
-        <p className="alert" role="alert">
-          {message}
-        </p>
-      )}
-      {notice && (
-        <p className="notice" role="status">
-          {notice}
-        </p>
-      )}
+      <Feedback
+        error={message}
+        notice={notice}
+        onCloseError={() => setMessage(null)}
+        onCloseNotice={() => setNotice(null)}
+      />
       {loaded && (
         <form className="card" onSubmit={save}>
           <label>

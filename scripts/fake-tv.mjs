@@ -73,6 +73,20 @@ async function describe(config) {
   }
 }
 
+const sourceText = (list) =>
+  list.length ? list.map((s) => `${s.label} (${s.mode})`).join(", ") : "tidak ada";
+
+function describeBroadcast(config) {
+  log(`  Sumber TV: ${sourceText(config.tvSources)}`);
+  if (!config.channels.length) return;
+  log(`  Kanal: ${config.channels.length}`);
+  for (const channel of config.channels.slice(0, 10)) {
+    const category = config.channelCategories.find((c) => c.id === channel.categoryId)?.name;
+    log(`    ${channel.number}. ${channel.name} [${channel.protocol}]${category ? `, ${category}` : ""}`);
+  }
+  if (config.channels.length > 10) log("    ...");
+}
+
 async function pair() {
   const { data } = await call("POST", "/pairings", {
     body: {
@@ -122,6 +136,7 @@ async function main() {
     applied.publishNo = config.data.publishNo;
     log(`LAYAR TV: "${config.data.property.name}" (publish ke-${config.data.publishNo})`);
     await describe(config.data);
+    describeBroadcast(config.data);
   }
 
   async function loadLive() {
@@ -130,6 +145,11 @@ async function main() {
     applied.roomRev = data.roomRev;
     const guest = data.stay?.guestName ?? "kosong";
     log(`Kamar ${data.room.number} "${data.room.name}", tamu: ${guest}`);
+    log(
+      data.roomTvSources
+        ? `  Sumber khusus kamar: ${sourceText(data.roomTvSources)}`
+        : "  Sumber khusus kamar: tidak ada, mengikuti daftar dari config",
+    );
   }
 
   await loadConfig();

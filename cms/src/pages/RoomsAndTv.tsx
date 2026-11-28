@@ -7,6 +7,7 @@ import {
   type Role,
   type Room,
 } from "../api/client";
+import { Feedback } from "./Feedback";
 
 const REFRESH_MS = 15_000;
 
@@ -136,16 +137,12 @@ export function RoomsAndTv({ propertyId, role }: Props) {
       <header>
         <h1>Kamar &amp; TV</h1>
       </header>
-      {(message || loadError) && (
-        <p className="alert" role="alert">
-          {message ?? loadError}
-        </p>
-      )}
-      {notice && (
-        <p className="notice" role="status">
-          {notice}
-        </p>
-      )}
+      <Feedback
+        error={message ?? loadError}
+        notice={notice}
+        onCloseError={message ? () => setMessage(null) : undefined}
+        onCloseNotice={() => setNotice(null)}
+      />
 
       {canManage && (
         <form className="card" onSubmit={claim}>

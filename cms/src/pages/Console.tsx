@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, errorMessage, OFFLINE_MESSAGE, roleLabel, type Me } from "../api/client";
 import { Logo } from "../Logo";
 import { Branding } from "./Branding";
+import { ChannelTv } from "./ChannelTv";
 import { Contents } from "./Contents";
+import { Feedback } from "./Feedback";
 import { Home } from "./Home";
 import { RoomsAndTv } from "./RoomsAndTv";
 
@@ -11,12 +13,14 @@ const MENU = [
   { label: "Beranda", page: "home" },
   { label: "Branding", page: "branding", needsAdmin: true },
   { label: "Konten", page: "contents", needsAdmin: true },
-  { label: "Channel TV" },
+  { label: "Channel TV", page: "channels", needsAdmin: true },
   { label: "Kamar & TV", page: "rooms" },
   { label: "Pengguna" },
 ] as const;
 
-type Page = "home" | "branding" | "contents" | "rooms";
+type Page = "home" | "branding" | "contents" | "channels" | "rooms";
+
+const ADMIN_PAGES: Page[] = ["branding", "contents", "channels"];
 
 type Props = {
   me: Me;
@@ -31,7 +35,12 @@ export function Console({ me, onChanged, onSignedOut }: Props) {
   const property = me.properties.find((p) => p.id === selected) ?? me.properties[0];
   const isAdmin = property !== undefined && property.role !== "staff";
   // Staf yang berpindah properti tidak tertahan di halaman khusus admin.
-  const current: Page = !isAdmin && (page === "branding" || page === "contents") ? "home" : page;
+  const current: Page = !isAdmin && ADMIN_PAGES.includes(page) ? "home" : page;
+
+  // Pindah menu atau properti selalu mulai dari atas halaman.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [current, property?.id]);
 
   async function signOut() {
     setMessage(null);
@@ -78,11 +87,7 @@ export function Console({ me, onChanged, onSignedOut }: Props) {
         </div>
       </aside>
       <main className="content">
-        {message && (
-          <p className="alert" role="alert">
-            {message}
-          </p>
-        )}
+        <Feedback error={message} onCloseError={() => setMessage(null)} />
         {property && me.properties.length > 1 && (
           <label className="property-picker">
             Properti
@@ -100,6 +105,9 @@ export function Console({ me, onChanged, onSignedOut }: Props) {
         )}
         {property && current === "contents" && (
           <Contents key={property.id} propertyId={property.id} />
+        )}
+        {property && current === "channels" && (
+          <ChannelTv key={property.id} propertyId={property.id} />
         )}
         {property && current === "home" && (
           <Home key={property.id} propertyId={property.id} onChanged={onChanged} />

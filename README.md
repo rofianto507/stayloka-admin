@@ -85,6 +85,26 @@ Jalankan API, CMS, dan TV tiruan seperti di atas. Siapkan satu gambar PNG/JPG/We
 
 Gambar tersimpan di folder `data/media`.
 
+## Uji manual (tahap 4)
+
+| Langkah | Hasil yang diharapkan |
+| --- | --- |
+| Channel TV: impor file `.m3u` | Jumlah kanal masuk dan baris yang dilewati beserta alasannya |
+| Tambah sumber IPTV dan HDMI | Muncul di daftar sumber |
+| Penugasan "Default semua TV": pilih IPTV, simpan, terbitkan | TV tiruan menulis sumber dan daftar kanal |
+| Penugasan "Per model TV": pilih sumber lain, simpan, terbitkan | TV model itu memakai daftar tersebut |
+| Penugasan "Per kamar": pilih HDMI, simpan (tanpa terbitkan) | TV tiruan menulis "Sumber khusus kamar" dalam beberapa detik |
+| Lepas semua sumber dari kamar, simpan | TV tiruan kembali mengikuti daftar dari config |
+| Hapus sumber yang masih ditugaskan | Ditolak dengan penjelasan |
+
+Contoh isi file M3U:
+
+```text
+#EXTM3U
+#EXTINF:-1 tvg-chno="1" group-title="Nasional",Kanal Contoh
+udp://@239.0.0.1:1234
+```
+
 ## Tes
 
 ```powershell
